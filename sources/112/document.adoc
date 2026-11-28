@@ -836,7 +836,7 @@ itself is language-invariant, so the label style profile stays unchanged for
 every language; the designation patterns live in the label catalog.
 
 The label catalog uses the Fluent message format as realized by the
-fluent-min engine (https://github.com/metanorma/fluent-min): a catalog value
+rhoella engine (https://github.com/rhoella/rhoella): a catalog value
 is a Fluent pattern, and a pattern may carry placeables that the labeling
 engine binds at render time.
 
