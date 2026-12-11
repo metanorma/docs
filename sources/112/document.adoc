@@ -554,7 +554,7 @@ Letter-numeral traditions::
 
 `ArmenianNumericSequence`::: Armenian uppercase letters used as numerals (Ա, Բ, Գ...): units Ա--Թ (1--9), decades Ժ--Ղ (10--90), hundreds Ճ--Ջ (100--900), thousands Ռ onwards; values compose additively (ԺԱ = 11), after the Armenian letter-numeral tradition.
 `GeorgianNumericSequence`::: Georgian letters used as numerals (ა, ბ, გ...): the Georgian letter values compose additively (ი = 10, კ = 20), after the Georgian letter-numeral tradition.
-`EthiopicNumericSequence`::: Ethiopic numerals (፩, ፪, ፫...), the huēta tradition: units ፩--፱ (1--9), tens ፲--፷ (10--100), with the ten-thousand mark ፼; values compose as tens followed by units (፲፩ = 11).
+`EthiopicNumericSequence`::: Ethiopic numerals (፩, ፪, ፫...), the huēta tradition: units ፩--፱ (1--9), tens ፲--፺ (10--90), the hundred mark ፻ and the ten-thousand mark ፼; values compose as tens followed by units (፲፩ = 11).
 
 Ledger numerals::
 
