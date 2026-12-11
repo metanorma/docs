@@ -488,8 +488,18 @@ class NumericSequence < Sequence {
   attribute base_sequence, Sequence {
     definition "Base sequence that this sequence builds upon"
   }
+  attribute format, String {
+    definition "The labeling format of the sequence: decimal, roman_upper, roman_lower, alpha_upper, alpha_lower, arabic_indic, chinese, japanese, korean, circled, parenthesized, cjk_circled, thai, devanagari, bengali, khmer, lao, myanmar, extended_arabic, armenian, georgian, ethiopic or chinese_ledger"
+    default: "decimal"
+  }
 }
 ----
+
+Each predefined sequence class is the class with the corresponding format
+value: `DecimalNumericSequence` is a `NumericSequence` whose format is
+decimal, `CircledNumericSequence` one whose format is circled, and so on.
+A profile may therefore either reference a predefined class or declare its
+own instance with a format value; the two notations are equivalent.
 
 A LADL-compliant runtime should provide the following default labeling
 sequences:
