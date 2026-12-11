@@ -537,6 +537,26 @@ procedural steps this way:
 （PLATEAU 002-v4, Appendix T: https://github.com/metanorma/mn-samples-plateau/blob/main/sources-static/002-v4/sections/appendix-T/section-04.adoc ）
 ====
 
+Other positional numeral systems::
+
+`ThaiNumericSequence`::: Thai digits (๑, ๒, ๓...), used in Thai-language publications.
+`DevanagariNumericSequence`::: Devanagari digits (०, १, २...), used in Hindi, Marathi and Nepali publications.
+`BengaliNumericSequence`::: Bengali digits (০, ১, ২...).
+`KhmerNumericSequence`::: Khmer digits (០, ១, ២...).
+`LaoNumericSequence`::: Lao digits (໐, ໑, ໒...).
+`MyanmarNumericSequence`::: Myanmar digits (၀, ၁, ၂...).
+`ExtendedArabicNumericSequence`::: Extended Arabic-Indic digits (۰, ۱, ۲...), used in Persian and Urdu publications; a right-to-left sequence.
+
+Letter-numeral traditions::
+
+`ArmenianNumericSequence`::: Armenian uppercase letters used as numerals (Ա, Բ, Գ...), the Armenian letter-numeral tradition.
+`GeorgianNumericSequence`::: Georgian letters used as numerals (ა, ბ, გ...), the Georgian letter-numeral tradition.
+`EthiopicNumericSequence`::: Ethiopic numerals (፩, ፪, ፫...), the huēta letter-numeral tradition.
+
+Ledger numerals::
+
+`ChineseLedgerNumericSequence`::: The formal Chinese "ledger" numerals (壹, 贰, 叁...), used where alteration-resistant numbering is required; compounds follow the Chinese numeral grammar (拾, 佰, 仟...).
+
 .An Arabic numeric sequence that increments by 3
 [example]
 ====
@@ -573,6 +593,18 @@ instance EvenChineseNumericSequence {
 Produces a sequence of "二, 四, 六, 八, ...".
 ====
 
+
+[example]
+====
+Compound numeral systems are already the labeling convention of entire
+document classes: the Civil Code of the People's Republic of China numbers
+its 1,260 articles with compound Chinese numerals, from 第一条 through
+第一千二百六十条. The ChineseNumericSequence family renders this range
+directly; the ledger variants of the same grammar serve the
+alteration-resistant contexts.
+
+（Civil Code of the People's Republic of China: https://zh.wikisource.org/wiki/中华人民共和国民法典 ）
+====
 
 ==== CharacterSequence
 
