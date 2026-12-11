@@ -1787,7 +1787,8 @@ Some labeling schemes subdivide a numbered element with letters — "2a",
 "2b" — and treaty documents insert clauses with suffixed numbers —
 "3bis", "3ter". The language expresses both.
 
-.Lettered subdivision as a labeller
+==== Lettered subdivision as a labeller
+
 A labeller whose parent is the numbered element's labeller, carrying an
 alphabetic sequence and a template of "%pn%n", subdivides every numbered
 element with letters that restart per element: the subdivisions of clause
@@ -1810,7 +1811,8 @@ instance ClauseSubdivisionTemplate < LabelTemplate {
 }
 ----
 
-.Explicit numbers
+==== Explicit numbers
+
 When the numbering is authorial rather than derived, the host sets the
 element's number directly. The explicit value is used verbatim as the
 element's sequence value and as %n, and it chains into the descendants'
