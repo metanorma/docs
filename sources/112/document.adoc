@@ -1781,6 +1781,44 @@ instance FigureGlobalLabelTemplate < LabelTemplate {
 ====
 
 
+=== Lettered subdivision and explicit numbers
+
+Some labeling schemes subdivide a numbered element with letters — "2a",
+"2b" — and treaty documents insert clauses with suffixed numbers —
+"3bis", "3ter". The language expresses both.
+
+.Lettered subdivision as a labeller
+A labeller whose parent is the numbered element's labeller, carrying an
+alphabetic sequence and a template of "%pn%n", subdivides every numbered
+element with letters that restart per element. Whether a scheme sanctions
+this form is the scheme's own decision: ISO/IEC drafting practice does not
+use lettered subdivision, other publishers do.
+
+.Explicit numbers
+When the numbering is authorial rather than derived, the host sets the
+element's number directly. The explicit value is used verbatim as the
+element's sequence value and as %n, and it chains into the descendants'
+hierarchical paths: the first subclause of a clause numbered 3bis is
+3bis.1. An all-digit explicit value ("0", "10") advances the element's
+counter, so the following sibling continues from it; a value containing
+letters ("3bis") leaves the counter unchanged, and the element takes no
+sequence position.
+
+[example]
+====
+Treaty practice inserts clauses after an adopted clause by suffixing the
+number: the source of the published ITU-T resolutions (T-RES-T.1-2016)
+declares a clause numbered "3bis", and another numbered "0":
+
+[source]
+----
+[[wtsa_appointing_chairmen_and_vice_chairmen_bis]]
+[number=3bis]
+=== {blank}
+----
+
+（ITU-T Resolutions, T-RES-T.1-2016: https://github.com/metanorma/mn-samples-itu/blob/main/sources/T-RES-T.1-2016/en.adoc ）
+====
 === Algorithm to resolve the label for a content element
 
 ==== General
