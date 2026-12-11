@@ -516,25 +516,25 @@ Right-to-left sequences::
 
 Enclosed sequences::
 
-`CircledNumericSequence`::: Circled decimal numbers (①, ②, ③...). The base range covers positions 1 to 20 (Unicode U+2460--U+2473); positions beyond the enclosed range render as plain decimal numbers (21, 22, ...).
+`CircledNumericSequence`::: Circled decimal numbers (①, ②, ③...). Positions 1 to 20 render in the primary enclosed forms (Unicode U+2460--U+2473), positions 21 to 50 in the extended circled forms (㉑--㉟, U+3251--U+325F; ㊱--㊿, U+32B1--U+32BF); positions beyond 50 render as plain decimal numbers (51, 52, ...).
 `ParenthesizedNumericSequence`::: Decimal numbers in parentheses (⑴, ⑵, ⑶...). The base range covers positions 1 to 20 (Unicode U+2474--U+2487); beyond it, the plain decimal number in ordinary parentheses ((21), (22), ...).
 `CJKCircledNumericSequence`::: Circled CJK numerals (㊀, ㊁, ㊂...), covering positions 1 to 10 (Unicode U+3280--U+3289); beyond it, plain CJK compound numerals (十一, 十二, ...).
 
+.Enclosed numerals in a published document
 [example]
 ====
 Enclosed numerals occur in published technical documents as ordered-list
 markers, and the markers themselves are cited: item ② refers back to item
 ① when describing procedure dependencies. The PLATEAU data specification
 (Ministry of Land, Infrastructure, Transport and Tourism, Japan) numbers its
-procedural steps this way:
+procedural steps this way; the lines below are the rendered list:
 
-[source]
 ----
-. ① 作成対象とする河川を管理する河川事務所から河川基盤地図を入手し、…
-. ② ①で抽出又は作成した河川中心線を構成する頂点の順列を調整する。
+① 作成対象とする河川を管理する河川事務所から河川基盤地図を入手し、…
+② ①で抽出又は作成した河川中心線を構成する頂点の順列を調整する。
 ----
 
-（PLATEAU 002-v4, Appendix T: https://github.com/metanorma/mn-samples-plateau/blob/main/sources-static/002-v4/sections/appendix-T/section-04.adoc ）
+(PLATEAU 002-v4, Appendix T — https://github.com/metanorma/mn-samples-plateau/blob/main/sources-static/002-v4/sections/appendix-T/section-04.adoc )
 ====
 
 .An Arabic numeric sequence that increments by 3
