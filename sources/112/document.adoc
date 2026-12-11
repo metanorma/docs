@@ -517,7 +517,7 @@ Right-to-left sequences::
 Enclosed sequences::
 
 `CircledNumericSequence`::: Circled decimal numbers (①, ②, ③...). Positions 1 to 20 render in the primary enclosed forms (Unicode U+2460--U+2473), positions 21 to 50 in the extended circled forms (㉑--㉟, U+3251--U+325F; ㊱--㊿, U+32B1--U+32BF); positions beyond 50 render as plain decimal numbers (51, 52, ...).
-`ParenthesizedNumericSequence`::: Decimal numbers in parentheses (⑴, ⑵, ⑶...). The base range covers positions 1 to 20 (Unicode U+2474--U+2487); beyond it, the plain decimal number in ordinary parentheses ((21), (22), ...).
+`ParenthesizedNumericSequence`::: Decimal numbers in parentheses (⑴, ⑵, ⑶...). The base range covers positions 1 to 20 (Unicode U+2474--U+2487); beyond it, the plain decimal number wrapped in ordinary parentheses, as (21), (22).
 `CJKCircledNumericSequence`::: Circled CJK numerals (㊀, ㊁, ㊂...), covering positions 1 to 10 (Unicode U+3280--U+3289); beyond it, plain CJK compound numerals (十一, 十二, ...).
 
 .Enclosed numerals in a published document
