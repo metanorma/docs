@@ -537,6 +537,29 @@ procedural steps this way; the lines below are the rendered list:
 (PLATEAU 002-v4, Appendix T — https://github.com/metanorma/mn-samples-plateau/blob/main/sources-static/002-v4/sections/appendix-T/section-04.adoc )
 ====
 
+Positional numeral systems (extended)::
+
+`ThaiNumericSequence`::: Thai digits (๑, ๒, ๓...), used in Thai-language publications.
+`DevanagariNumericSequence`::: Devanagari digits (०, १, २...), used in Hindi, Marathi and Nepali publications.
+`BengaliNumericSequence`::: Bengali digits (০, ১, ২...).
+`KhmerNumericSequence`::: Khmer digits (០, ១, ២...).
+`LaoNumericSequence`::: Lao digits (໐, ໑, ໒...).
+`MyanmarNumericSequence`::: Myanmar digits (၀, ၁, ၂...).
+`ExtendedArabicNumericSequence`::: Extended Arabic-Indic digits (۰, ۱, ۲...), used in Persian and Urdu publications; a right-to-left sequence.
+
+The positional systems are digit mappings of the decimal positional
+system: each carries the same compounding behavior as the decimal digits.
+
+Letter-numeral traditions::
+
+`ArmenianNumericSequence`::: Armenian uppercase letters used as numerals (Ա, Բ, Գ...): units Ա--Թ (1--9), decades Ժ--Ղ (10--90), hundreds Ճ--Ջ (100--900), thousands Ռ onwards; values compose additively (ԺԱ = 11), after the Armenian letter-numeral tradition.
+`GeorgianNumericSequence`::: Georgian letters used as numerals (ა, ბ, გ...): the Georgian letter values compose additively (ი = 10, კ = 20), after the Georgian letter-numeral tradition.
+`EthiopicNumericSequence`::: Ethiopic numerals (፩, ፪, ፫...), the huēta tradition: units ፩--፱ (1--9), tens ፲--፺ (10--90), the hundred mark ፻ and the ten-thousand mark ፼; values compose as tens followed by units (፲፩ = 11).
+
+Ledger numerals::
+
+`ChineseLedgerNumericSequence`::: The formal Chinese "ledger" numerals (壹, 贰, 叁...), used where alteration-resistant numbering is required; compounds follow the Chinese numeral grammar (拾, 佰, 仟...).
+
 .An Arabic numeric sequence that increments by 3
 [example]
 ====
@@ -573,6 +596,20 @@ instance EvenChineseNumericSequence {
 Produces a sequence of "二, 四, 六, 八, ...".
 ====
 
+
+.Compound numerals as clause labels in a published document
+[example]
+====
+Compound numeral systems are already the labeling convention of entire
+document classes: the Civil Code of the People's Republic of China numbers
+its 1,260 articles with compound Chinese numerals, from 第一条 through
+第一千二百六十条. The ChineseNumericSequence family renders this range
+directly; the ledger variants of the same grammar serve the
+alteration-resistant contexts. The character inventories of every system
+in this amendment follow the Unicode Standard.
+
+(Civil Code of the People's Republic of China, articles 1--1260 — https://zh.wikisource.org/wiki/中华人民共和国民法典 )
+====
 
 ==== CharacterSequence
 
