@@ -1826,8 +1826,9 @@ sequence position.
 Treaty practice inserts clauses after an adopted clause by suffixing the
 number: in the WTSA resolution on the appointment of the TSAG chairman and
 vice-chairmen (the appointments governed by WTSA Resolution 35, Rev.
-Hammamet, 2016), an insertion clause is numbered "3bis", and another
-clause "0". The published source declares them as explicit numbers:
+Hammamet, 2016), an insertion clause is numbered "3bis"; the resolution on
+the development or revision of Questions numbers its first subclause "0".
+The published source declares them as explicit numbers:
 
 [source]
 ----
