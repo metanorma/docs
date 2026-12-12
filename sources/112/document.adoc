@@ -969,7 +969,9 @@ engine binds at render time.
 A pattern may also reference other catalog messages (`{ message-id }`), so
 term words are shared across designations. Resolution depth is bounded and
 cycles are errors. A missing variable renders as its own literal
-`{ name }` (Fluent's soft fallback).
+`{$name}` (Fluent's soft fallback). The labeller variables
+`{ $n }`, `{ $pn }`, `{ $parent }` and `{ $self }` are always bound:
+a binding whose labeller value is absent renders empty.
 
 The English default catalog carries the designation patterns as spec data;
 a host supplies the catalog for its language. Language selection is
