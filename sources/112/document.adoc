@@ -417,6 +417,9 @@ class ContentElement {
   attribute type, String {
     definition "Type of the content element"
   }
+  attribute number, String {
+    definition "Explicit number assigned to the author's element; when present, the engine uses it verbatim as the element's sequence value, per the Lettered subdivision and explicit numbers section"
+  }
 }
 ----
 
