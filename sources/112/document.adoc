@@ -411,11 +411,21 @@ class ContentElement {
   attribute id, String {
     definition "Unique identifier for the content element"
   }
-  attribute parent, ref:(ContentElement) {
-    definition "Parent element to which this element belongs"
+  attribute children, ContentElement {
+    definition "Child elements of this element, in document order; the content tree is children-based, so the parent of an element is found by walking the tree"
+    collection true
   }
   attribute type, String {
     definition "Type of the content element"
+  }
+  attribute number, String {
+    definition "Explicit number assigned to the author's element; when present, the engine uses it verbatim as the element's sequence value, per the Lettered subdivision and explicit numbers section"
+  }
+  attribute context, ref:(LabelContext) {
+    definition "LabelContext this element is associated with; it scopes the labeling of the element's subtree, and descendants inherit the nearest declaration"
+  }
+  attribute definition, String {
+    definition "Prose definition of the content element, when the host supplies one"
   }
 }
 ----
@@ -488,8 +498,21 @@ class NumericSequence < Sequence {
   attribute base_sequence, Sequence {
     definition "Base sequence that this sequence builds upon"
   }
+  attribute format, String {
+    definition "The labeling format of the sequence: decimal, roman_upper, roman_lower, alpha_upper, alpha_lower, arabic_indic, chinese, japanese, korean, circled, parenthesized, cjk_circled, thai, devanagari, bengali, khmer, lao, myanmar, extended_arabic, armenian, georgian, ethiopic or chinese_ledger"
+    default: "decimal"
+  }
+  attribute definition, String {
+    definition "Prose definition of the sequence, as declared inline in a realization"
+  }
 }
 ----
+
+Each predefined sequence class is the class with the corresponding format
+value: `DecimalNumericSequence` is a `NumericSequence` whose format is
+decimal, `CircledNumericSequence` one whose format is circled, and so on.
+A profile may therefore either reference a predefined class or declare its
+own instance with a format value; the two notations are equivalent.
 
 A LADL-compliant runtime should provide the following default labeling
 sequences:
@@ -497,10 +520,10 @@ sequences:
 Left-to-right sequences::
 
 `DecimalNumericSequence`::: Standard decimal numbers (1, 2, 3...)
-`RomanUpperNumericSequence`::: Uppercase Roman numerals (I, II, III...)
-`RomanLowerNumericSequence`::: Lowercase Roman numerals (i, ii, iii...)
-`AlphaUpperNumericSequence`::: Uppercase letters (A, B, C...)
-`AlphaLowerNumericSequence`::: Lowercase letters (a, b, c...)
+`RomanUpperNumericSequence`::: Uppercase Roman numerals (I, II, III...), with the subtractive pairs IV, IX, XL, XC, CD and CM (4 = IV, 9 = IX, 40 = XL, 90 = XC, 400 = CD, 900 = CM).
+`RomanLowerNumericSequence`::: Lowercase Roman numerals (i, ii, iii...), with the same subtractive pairs (iv, ix, xl, xc, cd, cm).
+`AlphaUpperNumericSequence`::: Uppercase letters (A, B, C...), bijective: after Z the sequence continues with two letters (AA, AB, ...), after ZZ with three (AAA, ...) — there is no zero glyph.
+`AlphaLowerNumericSequence`::: Lowercase letters (a, b, c...), bijective like the upper form (z → aa, zz → aaa).
 `CyrillicUpperCharacterSequence`::: Uppercase Cyrillic alphabet characters (А, Б, В, Г, Д, Е, Ж, З...)
 `CyrillicLowerCharacterSequence`::: Lowercase Cyrillic alphabet characters (а, б, в, г, д, е, ж, з...)
 `GreekUpperCharacterSequence`::: Uppercase Greek alphabet characters (Α, Β, Γ, Δ, Ε, Ζ, Η, Θ...)
@@ -513,6 +536,53 @@ Right-to-left sequences::
 
 `ArabicNumericSequence`::: Arabic numerals in Arabic script (١, ٢, ٣...). This is a sequence of RTL numbers.
 `HebrewNumericSequence`::: Hebrew numerals (א, ב, ג...). This is a sequence of RTL numbers.
+
+Enclosed sequences::
+
+`CircledNumericSequence`::: Circled decimal numbers (①, ②, ③...). Positions 1 to 20 render in the primary enclosed forms (Unicode U+2460--U+2473), positions 21 to 50 in the extended circled forms (㉑--㉟, U+3251--U+325F; ㊱--㊿, U+32B1--U+32BF); positions beyond 50 render as plain decimal numbers (51, 52, ...).
+`ParenthesizedNumericSequence`::: Decimal numbers in parentheses (⑴, ⑵, ⑶...). The base range covers positions 1 to 20 (Unicode U+2474--U+2487); beyond it, the plain decimal number wrapped in ordinary parentheses, as (21), (22).
+`CJKCircledNumericSequence`::: Circled CJK numerals (㊀, ㊁, ㊂...), covering positions 1 to 10 (Unicode U+3280--U+3289); beyond it, plain CJK compound numerals (十一, 十二, ...).
+
+.Enclosed numerals in a published document
+[example]
+====
+Enclosed numerals occur in published technical documents as ordered-list
+markers, and the markers themselves are cited: item ② refers back to item
+① when describing procedure dependencies. The PLATEAU data specification
+(Ministry of Land, Infrastructure, Transport and Tourism, Japan) numbers its
+procedural steps this way; the lines below are the rendered list:
+
+----
+① 作成対象とする河川を管理する河川事務所から河川基盤地図を入手し、…
+② ①で抽出又は作成した河川中心線を構成する頂点の順列を調整する。
+----
+
+(PLATEAU 002-v4, Appendix T — https://github.com/metanorma/mn-samples-plateau/blob/main/sources-static/002-v4/sections/appendix-T/section-04.adoc )
+====
+
+Positional numeral systems (extended)::
+
+`ThaiNumericSequence`::: Thai digits (๑, ๒, ๓...), used in Thai-language publications.
+`DevanagariNumericSequence`::: Devanagari digits (०, १, २...), used in Hindi, Marathi and Nepali publications.
+`BengaliNumericSequence`::: Bengali digits (০, ১, ২...).
+`KhmerNumericSequence`::: Khmer digits (០, ១, ២...).
+`LaoNumericSequence`::: Lao digits (໐, ໑, ໒...).
+`MyanmarNumericSequence`::: Myanmar digits (၀, ၁, ၂...).
+`ExtendedArabicNumericSequence`::: Extended Arabic-Indic digits (۰, ۱, ۲...), used in Persian and Urdu publications; a right-to-left sequence.
+
+The positional systems are digit mappings of the decimal positional
+system: each carries the same compounding behavior as the decimal digits.
+
+Letter-numeral traditions::
+
+`ArmenianNumericSequence`::: Armenian uppercase letters used as numerals (Ա, Բ, Գ...): units Ա--Թ (1--9), decades Ժ--Ղ (10--90), hundreds Ճ--Ջ (100--900), thousands Ռ onwards; values compose additively (ԺԱ = 11), after the Armenian letter-numeral tradition.
+`GeorgianNumericSequence`::: Georgian letters used as numerals (ა, ბ, გ...): the Georgian letter values compose additively (ი = 10, კ = 20), after the Georgian letter-numeral tradition.
+`EthiopicNumericSequence`::: Ethiopic numerals (፩, ፪, ፫...), the huēta tradition: units ፩--፱ (1--9), tens ፲--፺ (10--90), the hundred mark ፻ and the ten-thousand mark ፼; values compose as tens followed by units (፲፩ = 11).
+
+Ledger numerals::
+
+`ChineseLedgerNumericSequence`::: The formal Chinese "ledger" numerals (壹, 贰, 叁...), used where alteration-resistant numbering is required; compounds follow the Chinese numeral grammar (拾, 佰, 仟...).
+`ChineseLedgerFinancialNumericSequence`::: The financial-instrument form of the ledger numerals: the ten position takes the leading unit character (壹拾, 壹拾壹 for 10 and 11 — the leading 壹 is never omitted, so a digit cannot be prefixed), and the hundred/thousand marks are written 佰/仟 with the same discipline. This is the form banking-instrument practice mandates for amounts.
 
 .An Arabic numeric sequence that increments by 3
 [example]
@@ -551,6 +621,20 @@ Produces a sequence of "二, 四, 六, 八, ...".
 ====
 
 
+.Compound numerals as clause labels in a published document
+[example]
+====
+Compound numeral systems are already the labeling convention of entire
+document classes: the Civil Code of the People's Republic of China numbers
+its 1,260 articles with compound Chinese numerals, from 第一条 through
+第一千二百六十条. The ChineseNumericSequence family renders this range
+directly; the ledger variants of the same grammar serve the
+alteration-resistant contexts. The character inventories of every system
+in this amendment follow the Unicode Standard.
+
+(Civil Code of the People's Republic of China, articles 1--1260 — https://zh.wikisource.org/wiki/中华人民共和国民法典 )
+====
+
 ==== CharacterSequence
 
 [source,lml]
@@ -580,6 +664,10 @@ class CharacterSequence < Sequence {
       }
     }
   }
+  attribute expansion_prefix, String {
+    definition "Prefix characters cycled over on each pass past the character list; defaults to the character list itself"
+    cardinality 0..n
+  }
   attribute direction, String {
     definition "Direction of the sequence"
     default "ltr"
@@ -591,6 +679,9 @@ class CharacterSequence < Sequence {
         definition "Right-to-left"
       }
     }
+  }
+  attribute definition, String {
+    definition "Prose definition of the sequence, as declared inline in a realization"
   }
 }
 ----
@@ -663,6 +754,9 @@ class LabelTemplate {
     }
     cardinality 0..1
   }
+  attribute definition, String {
+    definition "Prose definition of the label template, as declared inline in a realization"
+  }
 }
 ----
 
@@ -706,8 +800,23 @@ is "Clause %n",
 may generate the label "Clause 1", "Clause 2", "Clause 3".
 ====
 
+`{key}`:: Term word, resolved through the Fluent message catalog of the
+run's language (language selection is catalog selection).
++
+[example]
+====
+The pattern "{clause} %n" resolves the `{clause}` token through the message
+catalog of the run: "Clause 1" through the English catalog, and "Article 1"
+through the French one.
+====
+
 The `direction` attribute defines the direction of the pattern string, which
 can be either "ltr" (left-to-right) or "rtl" (right-to-left).
+
+The `direction` and `char_direction` attributes (declared on LabelTemplate,
+CharacterSequence and Sequence) are declared metadata: the engine emits labels
+in logical order and relies on Unicode bidirectional display; no runtime
+reorders glyphs.
 
 .An unordered list label template
 [example]
@@ -972,12 +1081,18 @@ class LabelContext {
   attribute parent, ref:(LabelContext) {
     definition "Parent label context to which this label context relates"
   }
+  // The `element` and `labellers` attributes are informational only:
+  // carried for documentation tools; labeling binds through the
+  // labeller's context reference.
   attribute element, ContentElement {
     definition "Content element associated with the label context"
   }
   attribute labellers, ref:(Labeller) {
     definition "Labellers (of different types) that are bound to this label context"
     collection true
+  }
+  attribute definition, String {
+    definition "Prose definition of the label context, as declared inline in a realization"
   }
   // attribute targets, Label {
   //   definition "Labels that are assigned to content elements within this label context"
@@ -1028,6 +1143,10 @@ position within a label context.
 [source,lml]
 ----
 class Labeller {
+  attribute id, String {
+    definition "Identifier of the labeller, as referenced by the labellers collection of a LabelStyle and carried by the labels it assigns"
+  }
+
   attribute sequence, Sequence {
     definition "Sequence that defines the label's possible values"
   }
@@ -1061,6 +1180,10 @@ class Labeller {
       on the context and condition.
     }
     collection true
+  }
+
+  attribute definition, String {
+    definition "Prose definition of the labeller, as declared inline in a realization"
   }
 
   method value_for_position(position: Integer) {
@@ -1418,6 +1541,21 @@ class Label {
   attribute value, String {
     definition "Value of the label"
   }
+  attribute global_value, String {
+    definition "Value of the label in its global (reference) form, as rendered through the labeller's global template"
+  }
+  attribute hierarchical, String {
+    definition "Hierarchical path of the label — the ancestor path joined with the element's own value — which a descendant labeller's %pn resolves through"
+  }
+  attribute sequence_value, String {
+    definition "Raw value the labeller's sequence produced for the element's position, or the element's explicit number when it carries one"
+  }
+  attribute position, Integer {
+    definition "Position the element took among its like-labeled siblings in its context; absent when the element carries an explicit number"
+  }
+  attribute labeller_id, String {
+    definition "Id of the labeller that assigned the label"
+  }
   attribute content_element, ContentElement {
     definition "Content element to which this label is assigned"
   }
@@ -1464,6 +1602,9 @@ class LabelStyle {
   attribute contexts, LabelContext {
     definition "Label contexts that are bound to this label style"
     collection true
+  }
+  attribute definition, String {
+    definition "Prose definition of the label style, as declared inline in a realization"
   }
 }
 ----
@@ -1847,6 +1988,68 @@ instance FigureGlobalLabelTemplate < LabelTemplate {
 ====
 
 
+=== Lettered subdivision and explicit numbers
+
+Some labeling schemes subdivide a numbered element with letters — "2a",
+"2b" — and treaty documents insert clauses with suffixed numbers —
+"3bis", "3ter". The language expresses both.
+
+==== Lettered subdivision as a labeller
+
+A labeller whose parent is the numbered element's labeller, carrying an
+alphabetic sequence and a template of "%pn%n", subdivides every numbered
+element with letters that restart per element: the subdivisions of clause
+2 come out as 2a, 2b. Whether a scheme sanctions this form is the scheme's
+own decision: ISO/IEC drafting practice does not use lettered subdivision,
+other publishers do.
+
+[source,lml]
+----
+instance ClauseSubdivisionLabeller < Labeller {
+  id = "clause_subdivision_labeller"
+  sequence = AlphaLowerNumericSequence
+  parent = ClauseLabeller
+  type = clause
+  template = ClauseSubdivisionTemplate
+}
+
+instance ClauseSubdivisionTemplate < LabelTemplate {
+  pattern = "%pn%n"
+}
+----
+
+==== Explicit numbers
+
+When the numbering is authorial rather than derived, the host sets the
+element's number directly. The explicit value is used verbatim as the
+element's sequence value and as %n, and it chains into the descendants'
+hierarchical paths: the first subclause of a clause numbered 3bis is
+3bis.1. An all-digit explicit value ("0", "10") advances the element's
+counter, so the following sibling continues from it; a value containing
+letters ("3bis") leaves the counter unchanged, and the element takes no
+sequence position.
+
+.Insertion numbering in a published treaty document
+[example]
+====
+Treaty practice inserts clauses after an adopted clause by suffixing the
+number: in the WTSA resolution on the appointment of the TSAG chairman and
+vice-chairmen (the appointments governed by WTSA Resolution 35, Rev.
+Hammamet, 2016), an insertion clause is numbered "3bis"; the resolution on
+the development or revision of Questions numbers its first subclause "0".
+The published source declares them as explicit numbers:
+
+[source]
+----
+[[wtsa_appointing_chairmen_and_vice_chairmen_bis]]
+[number=3bis]
+=== {blank}
+----
+
+The rendered resolution shows the insertion clause numbered 3bis ahead of
+its subclauses. (ITU-T Resolutions, T-RES-T.1-2016 —
+https://github.com/metanorma/mn-samples-itu/blob/main/sources/T-RES-T.1-2016/en.adoc )
+====
 === Algorithm to resolve the label for a content element
 
 ==== General
