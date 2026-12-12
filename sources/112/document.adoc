@@ -507,10 +507,10 @@ sequences:
 Left-to-right sequences::
 
 `DecimalNumericSequence`::: Standard decimal numbers (1, 2, 3...)
-`RomanUpperNumericSequence`::: Uppercase Roman numerals (I, II, III...)
-`RomanLowerNumericSequence`::: Lowercase Roman numerals (i, ii, iii...)
-`AlphaUpperNumericSequence`::: Uppercase letters (A, B, C...)
-`AlphaLowerNumericSequence`::: Lowercase letters (a, b, c...)
+`RomanUpperNumericSequence`::: Uppercase Roman numerals (I, II, III...), with the subtractive pairs IV, IX, XL, XC, CD and CM (4 = IV, 9 = IX, 40 = XL, 90 = XC, 400 = CD, 900 = CM).
+`RomanLowerNumericSequence`::: Lowercase Roman numerals (i, ii, iii...), with the same subtractive pairs (iv, ix, xl, xc, cd, cm).
+`AlphaUpperNumericSequence`::: Uppercase letters (A, B, C...), bijective: after Z the sequence continues with two letters (AA, AB, ...), after ZZ with three (AAA, ...) — there is no zero glyph.
+`AlphaLowerNumericSequence`::: Lowercase letters (a, b, c...), bijective like the upper form (z → aa, zz → aaa).
 `CyrillicUpperCharacterSequence`::: Uppercase Cyrillic alphabet characters (А, Б, В, Г, Д, Е, Ж, З...)
 `CyrillicLowerCharacterSequence`::: Lowercase Cyrillic alphabet characters (а, б, в, г, д, е, ж, з...)
 `GreekUpperCharacterSequence`::: Uppercase Greek alphabet characters (Α, Β, Γ, Δ, Ε, Ζ, Η, Θ...)
