@@ -569,6 +569,7 @@ Letter-numeral traditions::
 Ledger numerals::
 
 `ChineseLedgerNumericSequence`::: The formal Chinese "ledger" numerals (壹, 贰, 叁...), used where alteration-resistant numbering is required; compounds follow the Chinese numeral grammar (拾, 佰, 仟...).
+`ChineseLedgerFinancialNumericSequence`::: The financial-instrument form of the ledger numerals: the ten position takes the leading unit character (壹拾, 壹拾壹 for 10 and 11 — the leading 壹 is never omitted, so a digit cannot be prefixed), and the hundred/thousand marks are written 佰/仟 with the same discipline. This is the form banking-instrument practice mandates for amounts.
 
 .An Arabic numeric sequence that increments by 3
 [example]
