@@ -621,6 +621,13 @@ Ledger numerals::
 `ChineseLedgerNumericSequence`::: The formal Chinese "ledger" numerals (壹, 贰, 叁...), used where alteration-resistant numbering is required; compounds follow the Chinese numeral grammar (拾, 佰, 仟...).
 `ChineseLedgerFinancialNumericSequence`::: The financial-instrument form of the ledger numerals: the ten position takes the leading unit character (壹拾, 壹拾壹 for 10 and 11 — the leading 壹 is never omitted, so a digit cannot be prefixed), and the hundred/thousand marks are written 佰/仟 with the same discipline. This is the form banking-instrument practice mandates for amounts.
 
+Character sequences of national traditions::
+
+`KatakanaIrohaCharacterSequence`::: Japanese Katakana in the Iroha order (イ, ロ, ハ, ニ, ホ, ヘ, ト...), 47 characters through ス: the order of the classical Iroha poem, and the itemization order of Japanese statutory drafting, whose numbered items (号) are marked イ, ロ, ハ, ニ in this order.
+`KatakanaCharacterSequence`::: Japanese Katakana in the Gojūon order (ア, イ, ウ, エ, オ, カ, キ, ク, ケ, コ...), 46 characters through ン: the phonetic order of Japanese and the ordering rule of Japanese-language drafting, in which JIS Z 8301:2019 orders the titles of the documents it cites.
+`HangulCharacterSequence`::: Korean Hangul in the Ganada order (가, 나, 다, 라, 마, 바, 사, 아...), 14 characters through 하: the alphabetical order of Korean and the itemization order of Korean statutory drafting, whose sub-items (목) are marked 가, 나, 다 through 하 and start again at 가.
+`ArabicAbjadCharacterSequence`::: The Arabic Abjadī order (أ, ب, ج, د, ه, و, ز, ح, ط...), 28 characters through غ, with `char_direction` = "rtl": the lettered order of the Arabic-language standards of the Gulf region (GSO, SASO), whose annexes and lettered lists take these letters in place of the Latin letters of the ISO/IEC Directives.
+
 .An Arabic numeric sequence that increments by 3
 [example]
 ====
@@ -758,6 +765,51 @@ instance GreekCharacterSequence {
 ----
 
 Produces a sequence of "α, β, γ, δ, ε, ζ, η, θ, αα, ββ, γγ, δδ, εε, ...".
+====
+
+.Statutory items labeled with the built-in character sequences
+[example]
+====
+A Japanese statute itemizes the content of an article in the Iroha
+order, writing the items bare (イ, ロ, ハ), and a Korean statute
+itemizes in the Ganada order, closing each item with a full stop (가.,
+나., 다.). A profile labeling either cites the built-in sequence
+instead of declaring the characters:
+
+[source,lml]
+----
+instance JapaneseStatutoryItemLabelTemplate < LabelTemplate {
+  pattern = "%n"
+}
+
+instance JapaneseStatutoryItemLabeller {
+  id = "jp_statutory_item_labeller"
+  sequence = KatakanaIrohaCharacterSequence
+  context = DocumentContext
+  type = "list_item"
+  template = JapaneseStatutoryItemLabelTemplate
+}
+
+instance KoreanStatutoryItemLabelTemplate < LabelTemplate {
+  pattern = "%n."
+}
+
+instance KoreanStatutoryItemLabeller {
+  id = "kr_statutory_item_labeller"
+  sequence = HangulCharacterSequence
+  context = DocumentContext
+  type = "list_item"
+  template = KoreanStatutoryItemLabelTemplate
+}
+----
+
+The values would be:
+----
+> JapaneseStatutoryItemLabeller.value_for_position(1) => "イ"
+> JapaneseStatutoryItemLabeller.value_for_position(2) => "ロ"
+> KoreanStatutoryItemLabeller.value_for_position(1) => "가."
+> KoreanStatutoryItemLabeller.value_for_position(14) => "하."
+----
 ====
 
 
@@ -1038,6 +1090,49 @@ For a French document the first note of terminological entry "3.1" is
 designated "Note 1 à l'article" and referenced as "Note 1 à l'article
 3.1"; for English it is designated "Note 1 to entry" and referenced as
 "3.1, Note 1 to entry".
+====
+
+A catalog value may also select between variants. A Fluent selector
+`{ $variable -> [key] pattern [key] pattern *[default] pattern }`
+renders the variant whose key equals the rendered value of the
+variable, and the variant keyed `*` when no key equals it; the `*`
+variant is mandatory, and a selector without one does not parse. Keys
+match by exact string equality — `[1]` matches the value "1" and no
+other value — so the word forms a designation takes at given positions
+are catalog data, and the profile stays unchanged for every language. A
+selector whose variable is unbound matches no key and takes the `*`
+variant; a variant pattern is itself a Fluent pattern, so it may carry
+placeables and message references and its resolution counts towards the
+same bounded depth.
+
+.Ordinal designations selected on the labeller value
+[example]
+====
+French writes the ordinal particle on the first position alone (1er,
+1re) and the abbreviated ordinal suffix elsewhere (2e, 3e); English
+writes -st, -nd and -rd on the first three positions and -th after them.
+Both are functions of the position alone, so each language carries the
+rule as a selector in its own catalog:
+French catalog:
+[source,text]
+----
+clause_ordinal = { $n -> [1] 1er *[other] { $n }e }
+----
+English catalog:
+[source,text]
+----
+clause_ordinal = { $n -> [1] { $n }st [2] { $n }nd [3] { $n }rd *[other] { $n }th }
+----
+The template that references the message is the same for both languages:
+[source,lml]
+----
+instance ClauseOrdinalLabelTemplate < LabelTemplate {
+  pattern = "{clause_ordinal}"
+}
+----
+The first four positions therefore render "1er", "2e", "3e", "4e"
+through the French catalog, and "1st", "2nd", "3rd", "4th" through the
+English one.
 ====
 
 
