@@ -298,6 +298,43 @@ auto-assignment definitions. The runtime:
 * Executes label generation according to defined patterns
 * Handles format-specific rendering requirements
 
+==== Error reporting
+
+A profile error is a violation the profile author must repair: the
+runtime shall raise an error and abort the labeling run. A conforming
+runtime never renders a fallback string for a profile error into a
+label — a published document does not carry a placeholder for a label
+it could not compute.
+
+The error conditions are:
+
+* a profile that does not parse, or an instance without a name or type
+  — a parse error;
+* a labeller that references a sequence the profile neither declares
+  nor names among the built-in sequences, a context no instance
+  defines, or a condition of a type the runtime does not implement — a
+  resolution error;
+* a template that uses `%pn` where no parent labeller is bound for the
+  element, or a `{key}` that is in neither the host labels dictionary
+  nor the default vocabulary — a resolution error;
+* a labeling format the runtime does not implement, or a sequence
+  value that is not positive — a resolution error;
+* a character sequence with the expansion rule `none` asked for a
+  position past its characters — a sequence-exhausted error;
+* a catalog value that references a message the catalog does not
+  define, or whose reference graph closes into a cycle or exceeds the
+  nesting bound — a resolution error.
+
+The missing-variable literal (<<label-catalog-messages>>) is not a
+profile error: an unbound variable renders as its own literal, as
+Fluent's soft fallback rules.
+
+The labeling algorithm never silently skips an element it cannot
+label. Where the host supplies a document whose tree does not carry a
+labeller for an element type, no label is assigned and that is not an
+error; where a labeller binds but cannot resolve, the run aborts with
+an error as this clause requires.
+
 
 == Architecture
 
