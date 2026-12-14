@@ -1092,18 +1092,34 @@ designated "Note 1 à l'article" and referenced as "Note 1 à l'article
 "3.1, Note 1 to entry".
 ====
 
+A catalog may declare its BCP 47 language tag with the reserved
+`_locale` entry. The entry is not a designation message: it names the
+language whose plural rules the catalog uses, and it is `"en"` when
+absent. Language selection stays catalog selection — the profile does
+not carry a locale.
+
 A catalog value may also select between variants. A Fluent selector
 `{ $variable -> [key] pattern [key] pattern *[default] pattern }`
-renders the variant whose key equals the rendered value of the
-variable, and the variant keyed `*` when no key equals it; the `*`
-variant is mandatory, and a selector without one does not parse. Keys
-match by exact string equality — `[1]` matches the value "1" and no
-other value — so the word forms a designation takes at given positions
-are catalog data, and the profile stays unchanged for every language. A
-selector whose variable is unbound matches no key and takes the `*`
-variant; a variant pattern is itself a Fluent pattern, so it may carry
-placeables and message references and its resolution counts towards the
-same bounded depth.
+chooses one variant; the `*` variant is mandatory, and a selector
+without one does not parse. Evaluation is, in order:
+
+. An exact string match is tried first. `[1]` matches the rendered
+value `"1"` and no other value.
+. If no key equals the value and the value is a non-negative integer,
+the runtime classifies that integer into its CLDR cardinal plural
+category for the catalog's `_locale` — one of `zero`, `one`, `two`,
+`few`, `many`, `other` — and selects the variant whose key is that
+category.
+. Otherwise the `*` variant is selected. An unbound variable matches no
+key and takes the `*` variant.
+
+Word forms therefore stay catalog data, and the profile stays unchanged
+for every language. A variant pattern is itself a Fluent pattern, so it
+may carry placeables and message references and its resolution counts
+towards the same bounded depth. An exact key always wins over a
+category key of the same spelling: `[other]` matches the literal value
+`"other"` before the CLDR category `other` is considered, and the `*`
+variant is the fallback when neither match applies.
 
 .Ordinal designations selected on the labeller value
 [example]
@@ -1133,6 +1149,33 @@ instance ClauseOrdinalLabelTemplate < LabelTemplate {
 The first four positions therefore render "1er", "2e", "3e", "4e"
 through the French catalog, and "1st", "2nd", "3rd", "4th" through the
 English one.
+====
+
+.Cardinal plural categories selected on the labeller value
+[example]
+====
+Russian cardinal agreement is not a function of a few literal
+positions. With `_locale` `ru`, CLDR assigns `one` to integers ending
+in 1 except 11, `few` to those ending in 2–4 except 12–14, and `many`
+to the rest (including 0, 5–20 and 11–14). The catalog states the forms;
+the runtime classifies the integer:
+
+[source,text]
+----
+_locale = ru
+note_count = { $n ->
+    [one] { $n } примечание
+    [few] { $n } примечания
+   *[many] { $n } примечаний
+}
+----
+
+Position 1 selects `one` ("1 примечание"), 2 selects `few`
+("2 примечания"), 5 selects `many` ("5 примечаний"), and 21 selects
+`one` again. An exact key, were one present (for example `[1]`), would
+be chosen before the category. A catalog that omits `_locale` is
+classified as `en`, whose cardinal categories are only `one` (the
+integer 1) and `other`.
 ====
 
 
