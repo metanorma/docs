@@ -871,6 +871,17 @@ The pattern `"Figure %pn.%n"`, where the parent is a labeller for an Annex
 context, may generate the labels "Figure A.1", "Figure B.2", "Figure C.3".
 ====
 
+`%h`:: Hierarchical path of the label: the ancestor path joined with the
+element's own value, each join using the `hierarchical_separator` of the
+labeller whose value precedes it (default ".").
++
+[example]
+====
+With a lettered-part labeller declaring `hierarchical_separator = " "`
+and a subclause template `"%h"`, the part `A` and its subclauses label
+"A 1", "A 1.1", "A 1.1.1".
+====
+
 `%parent`:: Rendered global label value of parent.
 +
 [example]
@@ -898,6 +909,36 @@ The pattern "{clause} %n" resolves the `{clause}` token through the message
 catalog of the run: "Clause 1" through the English catalog, and "Article 1"
 through the French one.
 ====
+
+=== Hierarchical path
+
+The hierarchical path of a label is the sequence of values along the
+element's labeller chain, from the outermost ancestor to the element
+itself, joined into one string. Each join uses the separator declared on
+the labeller whose value precedes the boundary:
+`Labeller.hierarchical_separator`, default `.`. The path is carried on the
+label as `Label.hierarchical`, is what a descendant labeller's `%pn`
+resolves through, and can be rendered directly by the `%h` placeholder.
+
+A profile whose numbering joins a lettered top-level part to a decimal
+subclause chain with a space, while chaining the decimal levels with
+dots, declares the space on the part labeller:
+
+[source,lml]
+----
+instance PartLabeller < Labeller {
+  ...
+  hierarchical_separator = " "
+}
+
+instance ClauseLabelTemplate < LabelTemplate {
+  pattern = "%h"
+}
+----
+
+The part `A` labels "A", its first subclause labels "A 1", its subclause
+"A 1.1", and so on: the mixed ancestor join (the space between the letter
+and the clause chain, dots inside the chain).
 
 The `direction` attribute defines the direction of the pattern string, which
 can be either "ltr" (left-to-right) or "rtl" (right-to-left).
@@ -1338,6 +1379,16 @@ class Labeller {
 
   attribute parent, ref:(Labeller) {
     definition "Parent labeller to which this labeller relies upon to generate labels, if any"
+  }
+
+  attribute hierarchical_separator, String {
+    definition {
+      Separator written after this labeller's value when a descendant
+      element's value extends the hierarchical path (default "."). A
+      lettered part labeller declares a space, so the part "A" and its
+      first subclause "1" join as "A 1", and the subclause labeller's
+      default joins the chain as "A 1.1".
+    }
   }
 
   attribute template, LabelTemplate {
