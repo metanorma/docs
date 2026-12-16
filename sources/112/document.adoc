@@ -767,6 +767,41 @@ instance GreekCharacterSequence {
 Produces a sequence of "α, β, γ, δ, ε, ζ, η, θ, αα, ββ, γγ, δδ, εε, ...".
 ====
 
+The expansion rules determine the value at positions past the declared
+`characters`. Let `n` be the length of `characters`, `k = floor((position
+- 1) / n)` the pass number past the list (1 for the first position past
+it), and `i = (position - 1) mod n` the 0-based index into `characters`.
+For `prepend_prefix` and `append_suffix`, let `pool` be the non-empty
+`expansion_prefix` entries, or `characters` when `expansion_prefix` is
+absent or empty, and `m` its length. All indices modulo `m` are the least
+non-negative residues.
+
+* `repeat_label`: the character at `i`.
+* `prepend_prefix`: `pool[(k - 1) mod m]` followed by the character at
+  `i`.
+* `double_character`: the character at `i` repeated `k + 1` times.
+* `append_suffix`: the character at `i` followed by
+  `pool[(k - 1) mod m]`.
+* `none`, or no expansion rule: the sequence is exhausted, and a request
+  past the characters is a runtime error.
+
+.Suffix expansion past the character list
+[example]
+====
+A sequence that appends a suffix after its characters are exhausted:
+
+[source,lml]
+----
+instance SuffixCharacterSequence {
+  characters = ["a", "b"]
+  expansion_rule = "append_suffix"
+  expansion_prefix = ["x", "y"]
+}
+----
+
+Produces a sequence of "a, b, ax, bx, ay, by, ...".
+====
+
 .Statutory items labeled with the built-in character sequences
 [example]
 ====
