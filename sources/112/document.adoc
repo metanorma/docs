@@ -1808,7 +1808,7 @@ class Label {
     definition "Value of the label in its global (reference) form, as rendered through the labeller's global template"
   }
   attribute hierarchical, String {
-    definition "Hierarchical path of the label — the ancestor path joined with the element's own value — which a descendant labeller's %pn resolves through"
+    definition "Hierarchical path of the label — the ancestor path joined with the element's own value, each join using the ancestor labeller's hierarchical_separator (default \".\") — which a descendant labeller's %pn resolves through and the %h placeholder renders"
   }
   attribute sequence_value, String {
     definition "Raw value the labeller's sequence produced for the element's position, or the element's explicit number when it carries one"
