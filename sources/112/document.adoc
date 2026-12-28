@@ -458,6 +458,9 @@ class ContentElement {
   attribute number, String {
     definition "Explicit number assigned to the author's element; when present, the engine uses it verbatim as the element's sequence value, per the Lettered subdivision and explicit numbers section"
   }
+  attribute target, String {
+    definition "Identifier of another content element of the same content tree that this element refers to; a label template renders the target's label through the %target placeholders"
+  }
   attribute context, ref:(LabelContext) {
     definition "LabelContext this element is associated with; it scopes the labeling of the element's subtree, and descendants inherit the nearest declaration"
   }
@@ -934,6 +937,35 @@ The pattern "%self" in a Clause labeller context, where the local reference temp
 is "Clause %n",
 may generate the label "Clause 1", "Clause 2", "Clause 3".
 ====
+
+`%target`:: Rendered global label value of the content element named by the
+`target` attribute of the ContentElement.
++
+[example]
+====
+With a clause whose global label is "Clause 2.1", the pattern "see %target"
+generates "see Clause 2.1".
+====
+
+`%target_assignment`:: Rendered local (assignment) label value of the target.
+
+`%target_h`:: Hierarchical path of the target.
+
+`%target_parent`:: Rendered global label value of the target's parent carrier
+(the value `%parent` resolves for the target).
++
+[example]
+====
+With the target a clause of Part 1 whose carrier labels "Part 1", the pattern
+"see %target of %target_parent" generates "see Clause 1.2 of Part 1".
+====
++
+The target placeholders are resolved from the element's `target` identifier
+after every content element of the tree has a label, so a reference to an
+element labeled later in the document resolves identically. A target that is
+itself a reference resolves recursively; a cycle is an error. A target
+placeholder on an element that declares no `target` is an error, and so is
+`%target_h` where the target carries no hierarchical label.
 
 `{key}`:: Term word, resolved through the Fluent message catalog of the
 run's language (language selection is catalog selection).
@@ -1915,6 +1947,33 @@ Labeller "ClauseLabeller" {
 }
 ----
 
+An LML realization may be a module. A top-level `import "path"` directive
+adopts the instances of the LML realization at `path`, resolved relative to
+the directory of the importing file. An `override` prefix on an instance
+replaces the instance of the same name at its position; the type of the
+replacement shall be the type of the instance it replaces.
+
+[source,lml]
+----
+import "base.lml"
+
+override LabelTemplate "ClauseLabelTemplate" {
+  pattern = "§%n"
+}
+
+LabelTemplate "ExtraLabelTemplate" {
+  pattern = "Extra %n"
+}
+----
+
+Imported instances come before the module's own instances, in import order;
+the module's own instances follow in declaration order. A file imported more
+than once contributes its instances once. An import cycle is an error;
+`override` shall name an instance declared by an import, and an import path
+shall not be empty. The composed instance list is the realization's instance
+list: its flattened form is the LML realization of those instances, and a
+YAML realization is always a single document.
+
 ==== YAML realization
 
 A YAML realization is a single document whose root mapping has exactly these
@@ -2029,7 +2088,15 @@ A processor shall reject a realization when:
 * the `schema` value is not `mn112/1`, or a required key is missing;
 * two instances have the same name;
 * a `ref` mapping has any key other than `ref`, or its value is not a string;
-* a reference does not resolve to a declared instance or a built-in sequence.
+* a reference does not resolve to a declared instance or a built-in sequence;
+* an LML module declares the same name in two files without `override`, an
+  `override` names no imported instance or changes its type, an import names
+  no readable file, or its imports form a cycle;
+* an LML realization carrying an `import` directive is loaded from a source
+  string without a base directory;
+* a `target` names no labeled content element, a target placeholder appears
+  on a content element that declares no `target`, or target references form
+  a cycle.
 
 A processor shall not rewrite unsupported syntax into a supported form, and
 shall not treat one named sequence as an alias of another. In particular,
@@ -2367,6 +2434,13 @@ applicable to the ContentElement.
 ... If the LabelTemplate requires a sequence element, it will ask its Sequence object to generate a value for the position of the ContentElement in the LabelContext.
 
 ... If the LabelTemplate requires a parent labeller, it will ask its parent Labeller object to generate a label for the ContentElement.
+
+. After every ContentElement of the tree has its label, resolve the target
+placeholders: for each element that declares a `target`, substitute the
+target element's label forms in the rendered labels — its global label for
+`%target`, its local label for `%target_assignment`, its hierarchical path
+for `%target_h`, and its carrier's global label for `%target_parent` —
+recursively for a target that is itself a reference.
 
 . Done.
 
